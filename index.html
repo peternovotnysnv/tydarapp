@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#F6F1E9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>Ty&amp;Dar — Radar dobra</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F6F1E9',
+            card: '#FFFDF9',
+            ink: '#231F1D',
+            muted: '#6E655F',
+            forest: '#2A6F5A',
+            terracotta: '#D95D39',
+            sand: '#E8DFD3'
+          },
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F6F1E9;
+      color: #231F1D;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overscroll-behavior-y: none;
+      background-image: radial-gradient(rgba(35, 31, 29, 0.04) 1px, transparent 0);
+      background-size: 18px 18px;
+    }
+    .postcard {
+      background-color: #FFFDF9;
+      border: 1px solid #DCD3C6;
+      border-radius: 14px;
+      box-shadow: 0 12px 28px -8px rgba(35, 31, 29, 0.12), 0 2px 6px rgba(35, 31, 29, 0.04);
+      touch-action: none;
+      user-select: none;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    .postcard.dragging {
+      transition: none;
+    }
+    .stamp {
+      border: 2.5px solid;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP BAR -->
+  <header class="sticky top-0 z-30 bg-paper/90 backdrop-blur-md border-b border-sand px-4 py-3">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-card border border-sand flex items-center justify-center shadow-2xs shrink-0">
+          <svg class="w-5 h-5 text-terracotta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+          </svg>
+        </div>
+        <div class="leading-none">
+          <div class="font-serif font-bold text-xl sm:text-2xl tracking-tight text-ink">
+            Ty<span class="text-terracotta mx-0.5">&amp;</span>Dar
+          </div>
+          <div class="text-[10px] text-muted tracking-wide mt-0.5">radar dobra · okolie &amp; svet</div>
+        </div>
+        <span id="liveBadge" class="hidden sm:inline-block ml-2 text-[11px] px-2 py-0.5 rounded-full bg-sand/70 text-muted font-medium">Ukážkový režim</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openSettingsModal()" class="flex items-center gap-1.5 bg-card border border-sand hover:border-ink/30 px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium shadow-2xs transition">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-terracotta"></i>
+          <span id="headerLocation">Praha · 500 km</span>
+        </button>
+
+        <button onclick="toggleCountryFilter()" id="countryBtn" class="hidden sm:flex items-center gap-1 bg-card border border-sand px-3 py-1.5 rounded-full text-xs font-medium">
+          🇨🇿 + 🇸🇰 + 🌍 Všetko
+        </button>
+
+        <button onclick="openStatsModal()" title="Štatistiky webu" class="p-2 rounded-full bg-card border border-sand hover:border-ink/30 text-ink transition">
+          <i data-lucide="bar-chart-2" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN 3-COLUMN LAYOUT -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- LAVY PANEL -->
+    <aside class="hidden lg:flex lg:col-span-3 flex-col gap-4 sticky top-20">
+      <div class="bg-card border border-sand rounded-xl p-4 shadow-2xs">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-serif font-semibold text-base">Tvoj radar pomoci</h2>
+          <button onclick="openSettingsModal()" class="text-xs text-forest font-semibold hover:underline">Upraviť</button>
+        </div>
+        <p class="text-xs text-muted mb-2">Mesto: <strong class="text-ink" id="sideCity">Praha</strong> · Rádius: <strong class="text-ink" id="sideRadius">500 km</strong></p>
+        <label class="flex items-center gap-2 text-xs text-ink mt-2.5 pt-2.5 border-t border-sand/70 cursor-pointer">
+          <input type="checkbox" id="includeWorldDesktop" checked onchange="toggleWorldMode(this.checked)" class="accent-forest rounded" />
+          <span>Zahrnúť aj zahraničie a humanitárnu pomoc (🌍)</span>
+        </label>
+      </div>
+
+      <!-- NEWSLETTER KARTA -->
+      <div class="bg-card border border-sand rounded-xl p-4 shadow-2xs">
+        <div class="flex items-center gap-2 mb-2">
+          <i data-lucide="mail" class="w-4 h-4 text-forest"></i>
+          <h3 class="font-serif font-semibold text-base">Mesačný výber</h3>
+        </div>
+        <p class="text-xs text-muted leading-relaxed mb-3">
+          Pošleme ti 3 overené zbierky z tvojho okolia vždy <strong>15. v mesiaci</strong> (po výplate). Žiadny spam.
+        </p>
+        <form onsubmit="subscribeNewsletter(event)" class="space-y-2.5">
+          <input type="email" id="nlEmailDesktop" required placeholder="tvoj@email.sk" class="w-full px-3 py-2 text-xs bg-paper border border-sand rounded-lg focus:outline-none focus:border-forest" />
+          <select id="nlFreqDesktop" class="w-full px-2.5 py-1.5 text-xs bg-paper border border-sand rounded-lg text-ink">
+            <option value="15th">15. v mesiaci (Po výplate)</option>
+            <option value="1st">1. v mesiaci (Začiatok mesiaca)</option>
+            <option value="weekly">Každú nedeľu (Týždenný výber)</option>
+          </select>
+          <button type="submit" class="w-full py-2 bg-forest hover:bg-forest/90 text-card text-xs font-semibold rounded-lg transition">
+            Odoberať výber z okolia
+          </button>
+        </form>
+        <p id="nlMsgDesktop" class="text-[11px] text-forest font-medium mt-2 hidden"></p>
+      </div>
+    </aside>
+
+    <!-- STREDNY PANEL -->
+    <section class="lg:col-span-6 flex flex-col items-center justify-center w-full">
+      <div class="w-full max-w-[430px] flex items-center gap-1.5 overflow-x-auto pb-2 mb-2 no-scrollbar">
+        <button onclick="setQuickCategory('all')" data-cat="all" class="cat-pill px-3 py-1 rounded-full text-xs font-medium bg-ink text-card whitespace-nowrap">Všetky témy</button>
+        <button onclick="setQuickCategory('zvierata')" data-cat="zvierata" class="cat-pill px-3 py-1 rounded-full text-xs font-medium bg-card border border-sand text-ink whitespace-nowrap">🐶 Zvieratá</button>
+        <button onclick="setQuickCategory('deti')" data-cat="deti" class="cat-pill px-3 py-1 rounded-full text-xs font-medium bg-card border border-sand text-ink whitespace-nowrap">👶 Deti a zdravie</button>
+        <button onclick="setQuickCategory('vzdelavanie')" data-cat="vzdelavanie" class="cat-pill px-3 py-1 rounded-full text-xs font-medium bg-card border border-sand text-ink whitespace-nowrap">🎓 Vzdelávanie</button>
+        <button onclick="setQuickCategory('kriza')" data-cat="kriza" class="cat-pill px-3 py-1 rounded-full text-xs font-medium bg-card border border-sand text-ink whitespace-nowrap">🌍 Humanitárna a kríza</button>
+        <button onclick="setQuickCategory('priroda')" data-cat="priroda" class="cat-pill px-3 py-1 rounded-full text-xs font-medium bg-card border border-sand text-ink whitespace-nowrap">🌲 Príroda</button>
+      </div>
+
+      <div id="cardContainer" class="relative w-full max-w-[430px] h-[510px] sm:h-[535px] flex items-center justify-center"></div>
+
+      <div class="w-full max-w-[430px] flex items-center justify-center gap-5 mt-5">
+        <button onclick="triggerSwipe('left')" title="Preskočiť (Šípka vľavo)" class="w-14 h-14 rounded-full bg-card border border-sand hover:border-ink/40 flex items-center justify-center text-muted hover:text-ink shadow-sm active:scale-95 transition">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+        <button onclick="openDetailModal()" title="Celý príbeh (Šípka hore)" class="w-12 h-12 rounded-full bg-card border border-sand hover:border-ink/40 flex items-center justify-center text-ink shadow-sm active:scale-95 transition">
+          <i data-lucide="book-open" class="w-5 h-5"></i>
+        </button>
+        <button onclick="saveForLater()" title="Uložiť na neskôr" class="w-12 h-12 rounded-full bg-card border border-sand hover:border-terracotta flex items-center justify-center text-terracotta shadow-sm active:scale-95 transition">
+          <i data-lucide="bookmark" class="w-5 h-5"></i>
+        </button>
+        <button onclick="triggerSwipe('right')" title="Chcem pomôcť (Šípka vpravo)" class="w-14 h-14 rounded-full bg-forest hover:bg-forest/90 text-card flex items-center justify-center shadow-md active:scale-95 transition">
+          <i data-lucide="heart" class="w-6 h-6 fill-current"></i>
+        </button>
+      </div>
+      <p class="hidden sm:block text-[11px] text-muted mt-2.5">Tip: Potiahni pohľadnicu alebo použi šípky ← ↑ → na klávesnici</p>
+    </section>
+
+    <!-- PRAVY PANEL -->
+    <aside class="hidden lg:flex lg:col-span-3 flex-col gap-4 sticky top-20">
+      <div class="bg-card border border-sand rounded-xl p-4 shadow-2xs">
+        <h2 class="font-serif font-semibold text-base mb-1">Tvoj osobný dopad</h2>
+        <p class="text-xs text-muted mb-3">Lokálne zaznamenané v tvojom prehliadači</p>
+        <div class="grid grid-cols-2 gap-2 text-center">
+          <div class="bg-paper rounded-lg p-2.5 border border-sand/70">
+            <div id="statSwiped" class="font-serif font-bold text-xl text-ink">0</div>
+            <div class="text-[11px] text-muted">Prezretých</div>
+          </div>
+          <div class="bg-paper rounded-lg p-2.5 border border-sand/70">
+            <div id="statHelped" class="font-serif font-bold text-xl text-forest">0</div>
+            <div class="text-[11px] text-muted">Podporených</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-card border border-sand rounded-xl p-4 shadow-2xs">
+        <h2 class="font-serif font-semibold text-base mb-2.5">Uložené na neskôr (<span id="savedCountDesktop">0</span>)</h2>
+        <div id="savedListDesktop" class="space-y-2.5 max-h-[300px] overflow-y-auto text-xs">
+          <p class="text-muted italic">Zatiaľ nemáš uložené žiadne zbierky.</p>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- MOBILNA SPODNA LISTA -->
+  <nav class="lg:hidden sticky bottom-0 z-30 bg-card/95 backdrop-blur-md border-t border-sand px-4 py-2 flex items-center justify-around text-xs">
+    <button onclick="openSettingsModal()" class="flex flex-col items-center gap-0.5 text-muted hover:text-ink">
+      <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+      <span>Radar &amp; Svet</span>
+    </button>
+    <button onclick="openMobileNewsletterModal()" class="flex flex-col items-center gap-0.5 text-muted hover:text-ink">
+      <i data-lucide="mail" class="w-4 h-4 text-forest"></i>
+      <span>Výber 15. dňa</span>
+    </button>
+    <button onclick="openSavedModal()" class="flex flex-col items-center gap-0.5 text-muted hover:text-ink relative">
+      <i data-lucide="bookmark" class="w-4 h-4 text-terracotta"></i>
+      <span>Uložené (<span id="savedCountMobile">0</span>)</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: NASTAVENIE POLOHY, RADIA A ZAHRANICIA -->
+  <div id="settingsModal" class="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-card border border-sand rounded-2xl max-w-md w-full p-5 shadow-xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-serif font-bold text-xl">Nastavenie okolia a sveta</h3>
+        <button onclick="closeModal('settingsModal')" class="p-1 text-muted hover:text-ink"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-muted uppercase mb-1.5">Vyber mesto alebo použi GPS</label>
+          <div class="flex gap-2">
+            <select id="citySelect" class="flex-1 bg-paper border border-sand rounded-xl px-3 py-2.5 text-sm font-medium">
+              <option value="50.0755,14.4378,Praha,CZ">Praha (ČR)</option>
+              <option value="49.1951,16.6068,Brno,CZ">Brno (ČR)</option>
+              <option value="49.7384,13.3736,Plzeň,CZ">Plzeň (ČR)</option>
+              <option value="49.8209,18.2625,Ostrava,CZ">Ostrava (ČR)</option>
+              <option value="48.1486,17.1077,Bratislava,SK">Bratislava (SR)</option>
+              <option value="48.7164,21.2611,Košice,SK">Košice (SR)</option>
+              <option value="48.9406,20.5615,Spišská Nová Ves,SK">Spišská Nová Ves (SR)</option>
+              <option value="49.2231,18.7394,Žilina,SK">Žilina (SR)</option>
+            </select>
+            <button onclick="detectGPS()" class="px-3.5 py-2.5 bg-paper border border-sand hover:border-forest rounded-xl text-xs font-semibold flex items-center gap-1.5">
+              <i data-lucide="locate-fixed" class="w-4 h-4 text-forest"></i> GPS
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs font-semibold mb-1.5">
+            <span class="text-muted uppercase">Maximálna vzdialenosť v okolí</span>
+            <span id="radiusLabel" class="text-forest font-bold">500 km</span>
+          </div>
+          <input type="range" id="radiusRange" min="10" max="500" step="10" value="500" oninput="document.getElementById('radiusLabel').innerText = this.value + ' km'" class="w-full accent-forest" />
+          <div class="flex justify-between text-[11px] text-muted mt-1">
+            <span>10 km (Susedstvo)</span>
+            <span>100 km (Kraj)</span>
+            <span>500 km (Celé CZ/SK)</span>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2.5 bg-paper border border-sand rounded-xl p-3 text-xs font-medium cursor-pointer">
+          <input type="checkbox" id="includeWorldModal" checked class="accent-forest w-4 h-4" />
+          <span>Zobrazovať aj zahraničné zbierky, vzdelávanie a humanitárnu pomoc vo svete (🌍)</span>
+        </label>
+
+        <button onclick="applySettings()" class="w-full py-3 bg-forest text-card font-semibold rounded-xl text-sm shadow-sm hover:bg-forest/90 transition">
+          Uložiť a zobraziť zbierky
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DETAIL PRIBEHU -->
+  <div id="detailModal" class="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-card border border-sand rounded-2xl max-w-lg w-full max-h-[88vh] overflow-y-auto p-5 shadow-xl">
+      <div class="flex justify-between items-start gap-3 mb-3">
+        <span id="detailMeta" class="text-xs font-semibold text-terracotta bg-terracotta/10 px-2.5 py-1 rounded-full"></span>
+        <button onclick="closeModal('detailModal')" class="p-1 text-muted hover:text-ink"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <img id="detailImg" src="" alt="" class="w-full h-52 object-cover rounded-xl border border-sand mb-4" />
+      <h3 id="detailTitle" class="font-serif font-bold text-2xl leading-snug mb-3"></h3>
+      <p id="detailStory" class="text-sm text-ink/90 leading-relaxed mb-4"></p>
+      <div class="bg-paper border border-sand rounded-xl p-3.5 mb-5 text-xs space-y-1">
+        <div class="flex justify-between"><span class="text-muted">Zdrojová platforma:</span><strong id="detailSource"></strong></div>
+        <div class="flex justify-between"><span class="text-muted">Stav zbierky:</span><strong id="detailProgress"></strong></div>
+      </div>
+      <button onclick="goToCampaign()" class="w-full py-3.5 bg-forest hover:bg-forest/90 text-card font-semibold rounded-xl text-sm flex items-center justify-center gap-2 shadow-md transition">
+        <span>Prejsť na stránku zbierky</span>
+        <i data-lucide="external-link" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: PRESMEROVANIE BEZ QR KODU -->
+  <div id="redirectModal" class="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-card border border-sand rounded-2xl max-w-md w-full p-6 text-center shadow-xl">
+      <div class="w-12 h-12 rounded-full bg-forest/15 text-forest flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="heart-handshake" class="w-6 h-6"></i>
+      </div>
+      <h3 class="font-serif font-bold text-2xl mb-2">Ďakujeme, že chceš pomôcť</h3>
+      <p class="text-sm text-muted leading-relaxed mb-5">
+        Otvárame overenú zbierku <strong id="redirTitle" class="text-ink"></strong> priamo na portáli <strong id="redirPlatform" class="text-ink"></strong>, kde môžeš bezpečne prispieť.
+      </p>
+      <a id="redirLink" href="#" target="_blank" rel="noopener noreferrer" onclick="recordExternalClick()" class="w-full py-3.5 bg-forest hover:bg-forest/90 text-card font-semibold rounded-xl text-sm flex items-center justify-center gap-2 shadow-md mb-3 transition">
+        <span>Otvoriť zbierku a prispieť</span>
+        <i data-lucide="external-link" class="w-4 h-4"></i>
+      </a>
+      <button onclick="confirmDonationDone()" class="w-full py-2.5 bg-paper border border-sand hover:border-forest text-ink font-medium rounded-xl text-xs transition">
+        ✓ Už som prispel (započítať do môjho dopadu)
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: MOBILNY NEWSLETTER -->
+  <div id="mobileNlModal" class="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-card border border-sand rounded-2xl max-w-md w-full p-5 shadow-xl">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="font-serif font-bold text-xl">Výber zbierok e-mailom</h3>
+        <button onclick="closeModal('mobileNlModal')" class="p-1 text-muted"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-xs text-muted leading-relaxed mb-4">
+        Pošleme ti 3 overené príbehy z tvojho okolia vždy <strong>15. v mesiaci</strong> (po výplate).
+      </p>
+      <form onsubmit="subscribeNewsletter(event, true)" class="space-y-3">
+        <input type="email" id="nlEmailMobile" required placeholder="tvoj@email.sk" class="w-full px-3.5 py-2.5 text-sm bg-paper border border-sand rounded-xl" />
+        <select id="nlFreqMobile" class="w-full px-3 py-2.5 text-sm bg-paper border border-sand rounded-xl">
+          <option value="15th">15. v mesiaci (Po výplate)</option>
+          <option value="1st">1. v mesiaci (Začiatok mesiaca)</option>
+          <option value="weekly">Každú nedeľu (Týždenný výber)</option>
+        </select>
+        <button type="submit" class="w-full py-3 bg-forest text-card font-semibold rounded-xl text-sm">Nastaviť pripomienku</button>
+      </form>
+      <p id="nlMsgMobile" class="text-xs text-forest font-medium mt-2 hidden"></p>
+    </div>
+  </div>
+
+  <!-- MODAL: ULOZENE NA MOBIL -->
+  <div id="savedModal" class="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-card border border-sand rounded-2xl max-w-md w-full p-5 shadow-xl">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="font-serif font-bold text-xl">Uložené zbierky</h3>
+        <button onclick="closeModal('savedModal')" class="p-1 text-muted"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="savedListMobile" class="space-y-2.5 max-h-[60vh] overflow-y-auto text-sm"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADMIN STATISTIKY TVORCU -->
+  <div id="statsModal" class="fixed inset-0 z-50 bg-ink/40 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-card border border-sand rounded-2xl max-w-lg w-full p-5 shadow-xl">
+      <div class="flex justify-between items-center mb-3">
+        <div>
+          <h3 class="font-serif font-bold text-xl">Štatistiky webu Ty&amp;Dar</h3>
+          <p class="text-xs text-muted">Prehľad preklikov, CTR a potvrdených darov</p>
+        </div>
+        <button onclick="closeModal('statsModal')" class="p-1 text-muted"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="grid grid-cols-3 gap-2.5 mb-4 text-center">
+        <div class="bg-paper border border-sand rounded-xl p-3">
+          <div id="admClicks" class="font-serif font-bold text-2xl text-forest">0</div>
+          <div class="text-[11px] text-muted">Prekliky na zbierky</div>
+        </div>
+        <div class="bg-paper border border-sand rounded-xl p-3">
+          <div id="admCtr" class="font-serif font-bold text-2xl text-ink">0 %</div>
+          <div class="text-[11px] text-muted">Miera prekliku (CTR)</div>
+        </div>
+        <div class="bg-paper border border-sand rounded-xl p-3">
+          <div id="admConfirmed" class="font-serif font-bold text-2xl text-terracotta">0</div>
+          <div class="text-[11px] text-muted">Potvrdené dary</div>
+        </div>
+      </div>
+      <h4 class="text-xs font-semibold uppercase text-muted mb-2">Najklikanejšie zbierky (s UTM tagmi)</h4>
+      <div id="admTopList" class="space-y-2 max-h-56 overflow-y-auto text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. KONFIGURACIA SUPABASE (Vloz svoje udaje zo Supabase -> Project Settings -> API)
+    // =========================================================================
+    const SUPABASE_URL = "";
+    const SUPABASE_ANON_KEY = "";
+
+    const supabaseClient = (SUPABASE_URL && SUPABASE_ANON_KEY)
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    const FALLBACK_CAMPAIGNS = [
+      {
+        id: "demo-1",
+        source_platform: "darujme.cz",
+        source_url: "https://www.darujme.cz",
+        title: "Zateplené búdy a krmivo pre psích seniorov v Bolevci",
+        summary: "Malý útulok na okraji Plzne sa stará o 24 starších psíkov. Pred zimou potrebujú opraviť strechy kotercov a dokúpiť špeciálne krmivo.",
+        full_story: "V útulku na okraji Plzne končia psy, ktoré stratili majiteľa vo vysokom veku. Všetky prostriedky pôjdu na zateplenie 12 drevených búd a veterinárne vyšetrenia kĺbov pred príchodom mrazov.",
+        image_url: "https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=800&q=80",
+        category: "zvierata",
+        recipient_type: "organizacia",
+        country: "CZ",
+        city: "Plzeň",
+        lat: 49.7384,
+        lng: 13.3736,
+        target_amount: 25000,
+        raised_amount: 18500,
+        currency: "Kč",
+        days_left: 5,
+        donors_count: 42,
+        clicks_count: 19,
+        confirmed_donations: 7
+      },
+      {
+        id: "demo-2",
+        source_platform: "donio.sk",
+        source_url: "https://www.donio.sk",
+        title: "Neurorehabilitácie pre 6-ročného Jakubka zo Spiša",
+        summary: "Jakubko po ťažkom zápale mozgu robí prvé kroky. Intenzívny dvojtýždňový pobyt v rehabilitačnom centre mu pomôže postaviť sa na vlastné nohy.",
+        full_story: "Jakubko je veselý chlapec zo Spišskej Novej Vsi. Po prekonanej infekcii potrebuje pravidelné neurorehabilitácie, ktoré zdravotná poisťovňa neprepláca v plnej výške.",
+        image_url: "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=800&q=80",
+        category: "deti",
+        recipient_type: "clovek",
+        country: "SK",
+        city: "Spišská Nová Ves",
+        lat: 48.9406,
+        lng: 20.5615,
+        target_amount: 3200,
+        raised_amount: 2680,
+        currency: "€",
+        days_left: 4,
+        donors_count: 68,
+        clicks_count: 34,
+        confirmed_donations: 12
+      },
+      {
+        id: "demo-world-1",
+        source_platform: "clovekvtisni.cz",
+        source_url: "https://www.skutecnapomoc.cz/",
+        title: "Školské lavice, pitná voda a vzdelávanie pre deti v zahraničí",
+        summary: "Overená zahraničná pomoc podporuje školskú dochádzku detí, prístup k čistej vode a obnovu komunitných škôl mimo Slovenska a Česka.",
+        full_story: "Príspevky pomáhajú zabezpečiť školské pomôcky, vzdelávanie a humanitárnu podporu v krajinách zasiahnutých chudobou alebo krízou.",
+        image_url: "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?auto=format&fit=crop&w=800&q=80",
+        category: "vzdelavanie",
+        recipient_type: "organizacia",
+        country: "WORLD",
+        city: "Zahraničie · Vzdelávanie a svet",
+        lat: null,
+        lng: null,
+        target_amount: 0,
+        raised_amount: 0,
+        currency: "Kč",
+        days_left: null,
+        donors_count: 124,
+        clicks_count: 52,
+        confirmed_donations: 18
+      },
+      {
+        id: "demo-world-2",
+        source_platform: "magna.sk",
+        source_url: "https://www.magna.sk/darujte/",
+        title: "Zdravotnícka a humanitárna pomoc deťom v krízových oblastiach",
+        summary: "Humanitárny tím prináša lieky, terapeutickú výživu a lekársku starostlivosť deťom v krízových regiónoch sveta.",
+        full_story: "Cielená humanitárna pomoc pre deti a rodiny v akútnej núdzi v zahraničí.",
+        image_url: "https://images.unsplash.com/photo-1542810634-71277d95dcbb?auto=format&fit=crop&w=800&q=80",
+        category: "kriza",
+        recipient_type: "organizacia",
+        country: "WORLD",
+        city: "Zahraničie · Humanitárna pomoc",
+        lat: null,
+        lng: null,
+        target_amount: 0,
+        raised_amount: 0,
+        currency: "€",
+        days_left: null,
+        donors_count: 85,
+        clicks_count: 37,
+        confirmed_donations: 11
+      }
+    ];
+
+    let state = JSON.parse(localStorage.getItem('tydar_state_v2')) || {
+      lat: 50.0755,
+      lng: 14.4378,
+      city: 'Praha',
+      radiusKm: 500,
+      country: 'ALL',
+      includeWorld: true,
+      quickCategory: 'all',
+      seenIds: [],
+      savedCampaigns: [],
+      swipedCount: 0,
+      helpedCount: 0
+    };
+
+    let allCampaigns = [];
+    let filteredDeck = [];
+    let activeCampaign = null;
+
+    function saveState() {
+      localStorage.setItem('tydar_state_v2', JSON.stringify(state));
+      updateSidebarUI();
+    }
+
+    function calcDistanceKm(lat1, lon1, lat2, lon2) {
+      if (!lat1 || !lon1 || !lat2 || !lon2) return null;
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+      return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)) * 10) / 10;
+    }
+
+    function formatBadgeLocation(item) {
+      if (item.country === 'WORLD' || item.distance_km === null || item.distance_km === undefined) {
+        return `🌍 ${item.city}`;
+      }
+      return `📍 ${item.distance_km} km · ${item.city}`;
+    }
+
+    async function loadCampaigns() {
+      if (supabaseClient) {
+        const badge = document.getElementById('liveBadge');
+        badge.innerText = 'Živé dáta';
+        badge.classList.replace('bg-sand/70', 'bg-forest/15');
+        badge.classList.replace('text-muted', 'text-forest');
+
+        const { data, error } = await supabaseClient.rpc('get_nearby_campaigns', {
+          user_lat: state.lat,
+          user_lng: state.lng,
+          radius_km: state.radiusKm,
+          filter_country: state.country,
+          include_world: state.includeWorld
+        });
+
+        if (!error && data && data.length > 0) {
+          allCampaigns = data;
+          buildDeck();
+          return;
+        }
+      }
+
+      allCampaigns = FALLBACK_CAMPAIGNS.map(c => ({
+        ...c,
+        distance_km: c.country === 'WORLD' ? null : calcDistanceKm(state.lat, state.lng, c.lat, c.lng)
+      })).filter(c => {
+        if (c.country === 'WORLD') {
+          return state.includeWorld || state.country === 'WORLD';
+        }
+        const matchCountry = state.country === 'ALL' || state.country === 'WORLD' || c.country === state.country;
+        const matchRadius = c.distance_km === null || c.distance_km <= state.radiusKm;
+        return matchCountry && matchRadius;
+      });
+
+      buildDeck();
+    }
+
+    function buildDeck() {
+      filteredDeck = allCampaigns.filter(c => {
+        const notSeen = !state.seenIds.includes(c.id);
+        const matchCat = state.quickCategory === 'all' || c.category === state.quickCategory;
+        return notSeen && matchCat;
+      });
+      renderCards();
+    }
+
+    function renderCards() {
+      const container = document.getElementById('cardContainer');
+      container.innerHTML = '';
+
+      if (filteredDeck.length === 0) {
+        container.innerHTML = `
+          <div class="postcard w-full p-7 text-center flex flex-col items-center justify-center h-full">
+            <div class="w-12 h-12 rounded-full bg-sand/70 flex items-center justify-center mb-3 text-ink">
+              <i data-lucide="compass" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-serif font-bold text-xl mb-2">V tomto výbere si už prešiel všetky výzvy</h3>
+            <p class="text-xs text-muted leading-relaxed mb-5 max-w-xs">
+              Skús zväčšiť rádius, zapnúť aj zahraničie alebo obnoviť už prezreté zbierky.
+            </p>
+            <div class="flex flex-col gap-2 w-full max-w-xs">
+              <button onclick="expandRadius()" class="w-full py-2.5 bg-forest text-card text-xs font-semibold rounded-xl">
+                Zobraziť celé okolie aj zahraničie
+              </button>
+              <button onclick="resetSeen()" class="w-full py-2.5 bg-paper border border-sand text-ink text-xs font-medium rounded-xl">
+                Zobraziť zbierky odznova
+              </button>
+            </div>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      const visible = filteredDeck.slice(0, 2).reverse();
+      visible.forEach((item, idx) => {
+        const isTop = idx === visible.length - 1;
+        const missing = Math.max(0, (item.target_amount || 0) - (item.raised_amount || 0));
+        const locLabel = formatBadgeLocation(item);
+
+        const card = document.createElement('article');
+        card.className = `postcard absolute inset-0 p-3.5 flex flex-col justify-between ${isTop ? 'z-20 cursor-grab' : 'z-10 scale-[0.97] translate-y-2 opacity-80'}`;
+        if (isTop) card.id = 'topCard';
+
+        card.innerHTML = `
+          <div id="stampRight" class="stamp border-forest text-forest bg-card/90 absolute top-7 left-6 -rotate-12 z-30">Chcem pomôcť</div>
+          <div id="stampLeft" class="stamp border-muted text-muted bg-card/90 absolute top-7 right-6 rotate-12 z-30">Teraz nie</div>
+
+          <div class="relative h-56 sm:h-60 w-full rounded-lg overflow-hidden border border-sand bg-paper shrink-0">
+            <img src="${item.image_url}" alt="${item.title}" class="w-full h-full object-cover pointer-events-none" />
+            <div class="absolute top-2.5 left-2.5 bg-card/95 backdrop-blur-xs border border-sand px-2.5 py-1 rounded-md text-[11px] font-semibold text-ink shadow-2xs">
+              ${locLabel}
+            </div>
+            ${item.days_left ? `<div class="absolute top-2.5 right-2.5 bg-ink/80 text-card px-2.5 py-1 rounded-md text-[11px] font-medium">Zostáva ${item.days_left} dní</div>` : ''}
+          </div>
+
+          <div class="pt-3.5 pb-2 flex-1 flex flex-col justify-between">
+            <div>
+              <h2 class="font-serif font-bold text-lg sm:text-xl leading-snug text-ink line-clamp-2 mb-2">${item.title}</h2>
+              <p class="text-xs sm:text-[13px] text-muted leading-relaxed line-clamp-3">${item.summary}</p>
+            </div>
+
+            <div class="pt-3 mt-2 border-t border-sand/80 flex items-center justify-between text-[11px]">
+              <span class="text-ink font-medium">
+                ${missing > 0 ? `Chýba ešte <strong>${missing.toLocaleString('sk-SK')} ${item.currency}</strong>` : 'Overená pomoc'}
+              </span>
+              <span class="text-muted">Zdroj: ${item.source_platform}</span>
+            </div>
+          </div>
+        `;
+
+        container.appendChild(card);
+        if (isTop) attachDragHandlers(card, item);
+      });
+
+      lucide.createIcons();
+    }
+
+    function attachDragHandlers(card, item) {
+      let startX = 0, currentX = 0, isDragging = false;
+      const stampR = card.querySelector('#stampRight');
+      const stampL = card.querySelector('#stampLeft');
+
+      const onStart = (e) => {
+        isDragging = true;
+        card.classList.add('dragging');
+        startX = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+      };
+
+      const onMove = (e) => {
+        if (!isDragging) return;
+        const x = e.type.includes('mouse') ? e.clientX : e.touches[0].clientX;
+        currentX = x - startX;
+        const rotate = currentX * 0.05;
+        card.style.transform = `translateX(${currentX}px) rotate(${rotate}deg)`;
+
+        if (currentX > 25) {
+          stampR.style.opacity = Math.min(1, (currentX - 25) / 80);
+          stampL.style.opacity = 0;
+        } else if (currentX < -25) {
+          stampL.style.opacity = Math.min(1, (-currentX - 25) / 80);
+          stampR.style.opacity = 0;
+        } else {
+          stampR.style.opacity = 0;
+          stampL.style.opacity = 0;
+        }
+      };
+
+      const onEnd = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        card.classList.remove('dragging');
+        if (currentX > 105) {
+          completeSwipe('right', card, item);
+        } else if (currentX < -105) {
+          completeSwipe('left', card, item);
+        } else {
+          card.style.transform = '';
+          stampR.style.opacity = 0;
+          stampL.style.opacity = 0;
+        }
+        currentX = 0;
+      };
+
+      card.addEventListener('mousedown', onStart);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onEnd);
+
+      card.addEventListener('touchstart', onStart, { passive: true });
+      card.addEventListener('touchmove', onMove, { passive: true });
+      card.addEventListener('touchend', onEnd);
+    }
+
+    function triggerSwipe(dir) {
+      const card = document.getElementById('topCard');
+      if (!card || filteredDeck.length === 0) return;
+      completeSwipe(dir, card, filteredDeck[0]);
+    }
+
+    async function completeSwipe(dir, card, item) {
+      const outX = dir === 'right' ? 550 : -550;
+      card.style.transform = `translateX(${outX}px) rotate(${dir === 'right' ? 18 : -18}deg)`;
+      card.style.opacity = '0';
+
+      state.seenIds.push(item.id);
+      state.swipedCount += 1;
+      saveState();
+
+      if (supabaseClient && !String(item.id).startsWith('demo-')) {
+        supabaseClient.rpc('track_campaign_action', {
+          p_campaign_id: item.id,
+          p_event_type: dir === 'right' ? 'swipe_right' : 'swipe_left',
+          p_user_city: state.city
+        });
+      }
+
+      setTimeout(() => {
+        if (dir === 'right') {
+          openRedirectModal(item);
+        }
+        buildDeck();
+      }, 220);
+    }
+
+    function openDetailModal() {
+      if (filteredDeck.length === 0) return;
+      const item = filteredDeck[0];
+      activeCampaign = item;
+      document.getElementById('detailMeta').innerText = `${formatBadgeLocation(item)} · ${item.source_platform}`;
+      document.getElementById('detailImg').src = item.image_url;
+      document.getElementById('detailTitle').innerText = item.title;
+      document.getElementById('detailStory').innerText = item.full_story || item.summary;
+      document.getElementById('detailSource').innerText = item.source_platform;
+      document.getElementById('detailProgress').innerText = item.target_amount > 0
+        ? `${(item.raised_amount || 0).toLocaleString('sk-SK')} / ${(item.target_amount || 0).toLocaleString('sk-SK')} ${item.currency}`
+        : 'Priebežná overená podpora';
+      showModal('detailModal');
+    }
+
+    function goToCampaign() {
+      closeModal('detailModal');
+      if (activeCampaign) openRedirectModal(activeCampaign);
+    }
+
+    function openRedirectModal(item) {
+      activeCampaign = item;
+      const utmUrl = `${item.source_url}${item.source_url.includes('?') ? '&' : '?'}utm_source=tydar&utm_medium=radar&utm_campaign=pomoc`;
+      document.getElementById('redirTitle').innerText = item.title;
+      document.getElementById('redirPlatform').innerText = item.source_platform;
+      document.getElementById('redirLink').href = utmUrl;
+      showModal('redirectModal');
+    }
+
+    function recordExternalClick() {
+      if (!activeCampaign) return;
+      activeCampaign.clicks_count = (activeCampaign.clicks_count || 0) + 1;
+      if (supabaseClient && !String(activeCampaign.id).startsWith('demo-')) {
+        supabaseClient.rpc('track_campaign_action', {
+          p_campaign_id: activeCampaign.id,
+          p_event_type: 'click_external',
+          p_user_city: state.city
+        });
+      }
+    }
+
+    function confirmDonationDone() {
+      state.helpedCount += 1;
+      if (activeCampaign) {
+        activeCampaign.confirmed_donations = (activeCampaign.confirmed_donations || 0) + 1;
+        if (supabaseClient && !String(activeCampaign.id).startsWith('demo-')) {
+          supabaseClient.rpc('track_campaign_action', {
+            p_campaign_id: activeCampaign.id,
+            p_event_type: 'confirm_donation',
+            p_user_city: state.city
+          });
+        }
+      }
+      saveState();
+      closeModal('redirectModal');
+    }
+
+    function saveForLater() {
+      if (filteredDeck.length === 0) return;
+      const item = filteredDeck[0];
+      if (!state.savedCampaigns.some(s => s.id === item.id)) {
+        state.savedCampaigns.push({ id: item.id, title: item.title, city: item.city, source_url: item.source_url, source_platform: item.source_platform });
+        saveState();
+      }
+      triggerSwipe('left');
+    }
+
+    async function subscribeNewsletter(e, isMobile = false) {
+      e.preventDefault();
+      const emailInput = document.getElementById(isMobile ? 'nlEmailMobile' : 'nlEmailDesktop');
+      const freqInput = document.getElementById(isMobile ? 'nlFreqMobile' : 'nlFreqDesktop');
+      const msgEl = document.getElementById(isMobile ? 'nlMsgMobile' : 'nlMsgDesktop');
+
+      const email = emailInput.value.trim();
+      const frequency = freqInput.value;
+
+      if (supabaseClient) {
+        await supabaseClient.from('newsletter_subscribers').upsert({
+          email,
+          city: state.city,
+          radius_km: state.radiusKm,
+          frequency,
+          country: state.country === 'ALL' ? 'SK' : state.country
+        }, { onConflict: 'email' });
+      }
+
+      emailInput.value = '';
+      msgEl.innerText = '✓ Uložené! Prvý výber z tvojho okolia ti pošleme podľa zvoleného rytmu.';
+      msgEl.classList.remove('hidden');
+    }
+
+    function setQuickCategory(cat) {
+      state.quickCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-pill px-3 py-1 rounded-full text-xs font-medium bg-ink text-card whitespace-nowrap';
+        } else {
+          btn.className = 'cat-pill px-3 py-1 rounded-full text-xs font-medium bg-card border border-sand text-ink whitespace-nowrap';
+        }
+      });
+      buildDeck();
+    }
+
+    function toggleCountryFilter() {
+      const order = ['ALL', 'SK', 'CZ', 'WORLD'];
+      const labels = {
+        ALL: '🇨🇿 + 🇸🇰 + 🌍 Všetko',
+        SK: '🇸🇰 Slovensko',
+        CZ: '🇨🇿 Česko',
+        WORLD: '🌍 Zahraničie'
+      };
+      state.country = order[(order.indexOf(state.country) + 1) % order.length];
+      document.getElementById('countryBtn').innerText = labels[state.country];
+      saveState();
+      loadCampaigns();
+    }
+
+    function toggleWorldMode(checked) {
+      state.includeWorld = checked;
+      saveState();
+      loadCampaigns();
+    }
+
+    function detectGPS() {
+      if (!navigator.geolocation) return alert('Tvoj prehliadač nepodporuje GPS.');
+      navigator.geolocation.getCurrentPosition(pos => {
+        state.lat = pos.coords.latitude;
+        state.lng = pos.coords.longitude;
+        state.city = 'Moja GPS poloha';
+        saveState();
+        closeModal('settingsModal');
+        loadCampaigns();
+      }, () => alert('Nepodarilo sa získať GPS polohu. Vyber mesto zo zoznamu.'));
+    }
+
+    function applySettings() {
+      const [lat, lng, city] = document.getElementById('citySelect').value.split(',');
+      state.lat = parseFloat(lat);
+      state.lng = parseFloat(lng);
+      state.city = city;
+      state.radiusKm = parseInt(document.getElementById('radiusRange').value, 10);
+      state.includeWorld = document.getElementById('includeWorldModal').checked;
+      saveState();
+      closeModal('settingsModal');
+      loadCampaigns();
+    }
+
+    function expandRadius() {
+      state.radiusKm = 500;
+      state.country = 'ALL';
+      state.includeWorld = true;
+      saveState();
+      loadCampaigns();
+    }
+
+    function resetSeen() {
+      state.seenIds = [];
+      saveState();
+      buildDeck();
+    }
+
+    function updateSidebarUI() {
+      document.getElementById('headerLocation').innerText = `${state.city} · ${state.radiusKm} km`;
+      document.getElementById('sideCity').innerText = state.city;
+      document.getElementById('sideRadius').innerText = `${state.radiusKm} km`;
+      document.getElementById('statSwiped').innerText = state.swipedCount;
+      document.getElementById('statHelped').innerText = state.helpedCount;
+      document.getElementById('savedCountDesktop').innerText = state.savedCampaigns.length;
+      document.getElementById('savedCountMobile').innerText = state.savedCampaigns.length;
+
+      const cbDesktop = document.getElementById('includeWorldDesktop');
+      const cbModal = document.getElementById('includeWorldModal');
+      if (cbDesktop) cbDesktop.checked = state.includeWorld;
+      if (cbModal) cbModal.checked = state.includeWorld;
+
+      const listHtml = state.savedCampaigns.length === 0
+        ? '<p class="text-muted italic">Zatiaľ nemáš uložené žiadne zbierky.</p>'
+        : state.savedCampaigns.map(s => `
+            <a href="${s.source_url}" target="_blank" class="block p-2.5 rounded-lg bg-paper border border-sand hover:border-forest transition">
+              <div class="font-semibold text-ink line-clamp-1">${s.title}</div>
+              <div class="text-[11px] text-muted mt-0.5">${s.city} · ${s.source_platform} ↗</div>
+            </a>
+          `).join('');
+
+      document.getElementById('savedListDesktop').innerHTML = listHtml;
+      document.getElementById('savedListMobile').innerHTML = listHtml;
+    }
+
+    function openStatsModal() {
+      const totalClicks = allCampaigns.reduce((acc, c) => acc + (c.clicks_count || 0), 0);
+      const totalConf = allCampaigns.reduce((acc, c) => acc + (c.confirmed_donations || 0), 0);
+      const ctr = state.swipedCount > 0 ? Math.round((totalClicks / Math.max(state.swipedCount, totalClicks)) * 100) : 28;
+
+      document.getElementById('admClicks').innerText = totalClicks;
+      document.getElementById('admCtr').innerText = `${ctr} %`;
+      document.getElementById('admConfirmed').innerText = totalConf;
+
+      const sorted = [...allCampaigns].sort((a, b) => (b.clicks_count || 0) - (a.clicks_count || 0));
+      document.getElementById('admTopList').innerHTML = sorted.map(c => `
+        <div class="flex items-center justify-between p-2 rounded-lg bg-paper border border-sand">
+          <div class="pr-2">
+            <div class="font-semibold text-ink line-clamp-1">${c.title}</div>
+            <div class="text-[10px] text-muted">${c.city} · ${c.source_platform}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-bold text-forest">${c.clicks_count || 0} klikov</div>
+            <div class="text-[10px] text-muted">${c.confirmed_donations || 0} darov</div>
+          </div>
+        </div>
+      `).join('');
+
+      showModal('statsModal');
+    }
+
+    function openSettingsModal() { showModal('settingsModal'); }
+    function openMobileNewsletterModal() { showModal('mobileNlModal'); }
+    function openSavedModal() { showModal('savedModal'); }
+    function showModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+      if (e.key === 'ArrowLeft') triggerSwipe('left');
+      if (e.key === 'ArrowRight') triggerSwipe('right');
+      if (e.key === 'ArrowUp') openDetailModal();
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    updateSidebarUI();
+    loadCampaigns();
+  </script>
+</body>
+</html>
