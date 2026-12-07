@@ -1,0 +1,36 @@
+name: Aktualizacia zbierok Ty&Dar
+
+
+on:
+schedule:
+- cron: '0 */6 * * *'
+workflow_dispatch:
+
+
+jobs:
+scrape-and-enrich:
+runs-on: ubuntu-latest
+steps:
+- name: Stiahnutie repozitara
+uses: actions/checkout@v4
+
+
+- name: Nastavenie Pythonu
+uses: actions/setup-python@v5
+with:
+python-version: '3.11'
+
+
+- name: Instalacia kniznic
+run: |
+pip install requests beautifulsoup4 supabase google-generativeai
+
+
+- name: Spustenie zberu zo vsetkych zdrojov
+env:
+SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+run: |
+python scraper.py
+
