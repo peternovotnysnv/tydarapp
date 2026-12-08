@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-label="Fotografia zbierky nie je k dispozícii">
+  <rect width="800" height="520" fill="#F6F1E9"/>
+  <circle cx="400" cy="220" r="92" fill="#E8DFD3"/>
+  <path d="M400 152c-18-22-58-22-76 6-22 35 1 77 76 129 75-52 98-94 76-129-18-28-58-28-76-6Z" fill="#D95D39"/>
+  <text x="400" y="390" text-anchor="middle" fill="#6E655F" font-family="Arial,sans-serif" font-size="28">Fotografia nie je dostupná</text>
+</svg>
