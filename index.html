@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f1512" />
-  <title>Ty&amp;Dar — Radar dobra · okolie &amp; svet</title>
+  <meta name="theme-color" content="#0e1310" />
+  <title>Ty&amp;Dar — Radar dobra</title>
   <style>
     :root {
       --bg: #f6f4ef;
@@ -12,7 +12,7 @@
       --surface-2: #efece4;
       --text: #18201b;
       --muted: #5f6d64;
-      --border: rgba(24, 32, 27, 0.1);
+      --border: rgba(24, 32, 27, 0.12);
       --accent: #1d6f42;
       --accent-hover: #155632;
       --accent-soft: rgba(29, 111, 66, 0.12);
@@ -20,44 +20,37 @@
       --shadow: 0 14px 34px rgba(15, 25, 19, 0.1);
       --radius: 22px;
     }
-
     [data-theme="dark"] {
       --bg: #0e1310;
       --surface: #161d19;
       --surface-2: #1f2923;
       --text: #f2f5f3;
       --muted: #98a89e;
-      --border: rgba(255, 255, 255, 0.09);
+      --border: rgba(255, 255, 255, 0.1);
       --accent: #279458;
       --accent-hover: #2eb068;
       --accent-soft: rgba(39, 148, 88, 0.18);
       --danger: #e55959;
       --shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100dvh;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
-      padding-bottom: 84px;
+      padding-bottom: 86px;
     }
-
-    /* Header */
     header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: color-mix(in srgb, var(--bg) 88%, transparent);
-      backdrop-filter: blur(14px);
+      background: var(--surface);
       border-bottom: 1px solid var(--border);
     }
-
     .header-inner {
       max-width: 1040px;
       margin: 0 auto;
@@ -68,31 +61,10 @@
       justify-content: space-between;
       gap: 10px;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-title {
-      font-size: 1.25rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      line-height: 1.1;
-    }
-
+    .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .brand-title { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 4px; line-height: 1.1; }
     .brand-heart { color: var(--danger); font-size: 1.05rem; }
-
-    .brand-sub {
-      font-size: 0.74rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
+    .brand-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
     .live-pill {
       display: inline-flex;
       align-items: center;
@@ -104,25 +76,11 @@
       background: var(--accent-soft);
       color: var(--accent);
     }
-
-    .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-    }
-
-    .header-controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .header-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill-btn, select.pill-btn {
       appearance: none;
-      background: var(--surface);
+      background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 999px;
@@ -134,10 +92,6 @@
       align-items: center;
       gap: 6px;
     }
-
-    .pill-btn:hover { border-color: var(--accent); }
-
-    /* Filters bar */
     .filters-wrap {
       max-width: 1040px;
       width: 100%;
@@ -147,16 +101,8 @@
       flex-direction: column;
       gap: 10px;
     }
-
-    .chips {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding-bottom: 2px;
-    }
+    .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
     .chips::-webkit-scrollbar { display: none; }
-
     .chip {
       flex: 0 0 auto;
       border: 1px solid var(--border);
@@ -167,19 +113,782 @@
       font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
-
-    .chip.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
     .search-input {
       width: 100%;
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding:
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    main {
+      max-width: 1040px;
+      width: 100%;
+      margin: 14px auto 0;
+      padding: 0 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .deck-shell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      margin: 4px auto;
+      width: 100%;
+      max-width: 460px;
+    }
+    .card-stage { position: relative; width: 100%; }
+    .swipe-card {
+      position: relative;
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      touch-action: pan-y;
+      user-select: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .swipe-card.dragging { transition: none; }
+    .card-media {
+      position: relative;
+      height: 230px;
+      background: linear-gradient(135deg, #1b4332, #2d6a4f, #40916c);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .media-fallback { font-size: 3rem; color: #ffffff; }
+    .media-gradient {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.08) 45%, rgba(0,0,0,0.38) 100%);
+      pointer-events: none;
+    }
+    .badges-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      z-index: 2;
+    }
+    .badge {
+      background: rgba(12, 18, 14, 0.78);
+      color: #ffffff;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      max-width: 65%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .swipe-stamp {
+      position: absolute;
+      top: 56px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      opacity: 0;
+      z-index: 3;
+      pointer-events: none;
+      border: 3px solid;
+    }
+    .stamp-help { left: 16px; color: #34d399; border-color: #34d399; background: rgba(0, 0, 0, 0.5); transform: rotate(-10deg); }
+    .stamp-skip { right: 16px; color: #f87171; border-color: #f87171; background: rgba(0, 0, 0, 0.5); transform: rotate(10deg); }
+    .card-body { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .card-org { font-size: 0.76rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); }
+    .card-title { margin: 0; font-size: 1.2rem; line-height: 1.28; font-weight: 800; }
+    .card-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.48;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .progress-wrap { margin-top: 4px; display: flex; flex-direction: column; gap: 6px; }
+    .progress-bar { height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .deck-actions { display: flex; align-items: center; justify-content: center; gap: 18px; }
+    .action-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.35rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+    }
+    .action-btn.skip { color: var(--danger); }
+    .action-btn.save { width: 48px; height: 48px; font-size: 1.1rem; color: #eab308; }
+    .action-btn.save.saved { background: #eab308; color: #111111; border-color: #eab308; }
+    .action-btn.help { width: 66px; height: 66px; background: var(--accent); color: #ffffff; border-color: var(--accent); font-size: 1.55rem; }
+    .deck-counter { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(285px, 1fr)); gap: 16px; }
+    .grid-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+    }
+    .grid-card .card-media { height: 150px; }
+    .grid-card .card-body { flex: 1; padding: 14px 16px 16px; }
+    .grid-card .card-title { font-size: 1.02rem; }
+    .grid-card .card-desc { -webkit-line-clamp: 3; font-size: 0.84rem; }
+    .grid-footer { margin-top: auto; padding-top: 10px; display: flex; gap: 8px; }
+    .btn-primary {
+      flex: 1;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .impact-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .state-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 20px;
+      text-align: center;
+      max-width: 500px;
+      margin: 20px auto;
+      box-shadow: var(--shadow);
+    }
+    .state-box h3 { margin: 8px 0; font-size: 1.15rem; }
+    .state-box p { color: var(--muted); font-size: 0.9rem; line-height: 1.5; margin: 8px 0 16px; }
+    .error-code {
+      background: var(--surface-2);
+      padding: 10px;
+      border-radius: 10px;
+      font-family: monospace;
+      font-size: 0.78rem;
+      text-align: left;
+      overflow-x: auto;
+      margin-bottom: 14px;
+      word-break: break-word;
+    }
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 35;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav-inner { width: 100%; max-width: 520px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .nav-tab span.icon { font-size: 1.15rem; }
+    .nav-tab.active { color: var(--accent); background: var(--accent-soft); }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px 20px 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .modal-heart {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+    }
+    .modal h2 { margin: 0 0 10px; font-size: 1.25rem; }
+    .modal p { margin: 0 0 18px; color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+    .modal strong { color: var(--text); }
+    .modal-actions { display: flex; flex-direction: column; gap: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div>
+          <div class="brand-title">Ty<span class="brand-heart">♥</span>Dar</div>
+          <div class="brand-sub">radar dobra · okolie &amp; svet</div>
+        </div>
+        <div class="live-pill">
+          <span class="live-dot"></span>
+          <span id="statusText">Načítavam…</span>
+        </div>
+      </div>
+      <div class="header-controls">
+        <select class="pill-btn" id="countryFilter" aria-label="Filter krajiny">
+          <option value="ALL">🇨🇿 🇸🇰 🌍 Všetko</option>
+          <option value="CZ">🇨🇿 Česko</option>
+          <option value="SK">🇸🇰 Slovensko</option>
+          <option value="WORLD">🌍 Svet</option>
+        </select>
+        <button class="pill-btn" id="refreshBtn" title="Obnoviť">↻</button>
+        <button class="pill-btn" id="themeBtn" title="Vzhľad">🌓</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="filters-wrap">
+    <div class="chips" id="categoryChips"></div>
+    <input type="search" id="searchInput" class="search-input" placeholder="Hľadať zbierku, organizáciu alebo tému…" style="display:none;" />
+  </div>
+
+  <main id="appMain">
+    <div class="state-box">
+      <div style="font-size:2rem;">⏳</div>
+      <h3>Spúšťam Ty&amp;Dar…</h3>
+      <p>Pripájam sa k databáze reálnych zbierok.</p>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button class="nav-tab active" data-tab="radar"><span class="icon">🧭</span><span>Radar &amp; Svet</span></button>
+      <button class="nav-tab" data-tab="list"><span class="icon">📋</span><span>Všetky zbierky</span></button>
+      <button class="nav-tab" data-tab="saved"><span class="icon">🔖</span><span id="savedTabLabel">Uložené (0)</span></button>
+    </div>
+  </nav>
+
+  <div class="modal-backdrop" id="donateModal">
+    <div class="modal">
+      <button class="modal-close" id="closeModalBtn" aria-label="Zavrieť">✕</button>
+      <div class="modal-heart">♥</div>
+      <h2>Ďakujeme, že chceš pomôcť</h2>
+      <p id="modalDesc"></p>
+      <div class="modal-actions">
+        <a class="btn-primary" id="modalOpenLink" href="#" target="_blank" rel="noopener noreferrer">Otvoriť zbierku a prispieť ↗</a>
+        <button class="btn-secondary" id="modalConfirmBtn">✓ Už som prispel (započítať do dopadu)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var SUPABASE_URL = 'https://hndfkltyjamokwmodzxg.supabase.co';
+      var SUPABASE_KEY = 'sb_publishable_V9MrhClE1WqvBbO14GIJ2w_EPEX_El9';
+
+      function readStoredSet(key) {
+        try {
+          return new Set(JSON.parse(localStorage.getItem(key) || '[]'));
+        } catch (e) {
+          return new Set();
+        }
+      }
+
+      var state = {
+        allCampaigns: [],
+        loading: true,
+        error: null,
+        tab: 'radar',
+        country: 'ALL',
+        category: 'ALL',
+        search: '',
+        deckIndex: 0,
+        savedIds: readStoredSet('tydar_saved'),
+        donatedIds: readStoredSet('tydar_donated'),
+        activeModalCampaign: null
+      };
+
+      window.addEventListener('error', function (ev) {
+        var main = document.getElementById('appMain');
+        if (main) {
+          main.innerHTML = '<div class="state-box"><h3>Chyba aplikácie</h3><div class="error-code">' + String(ev.message || 'Neznáma chyba') + '</div></div>';
+        }
+      });
+
+      var initialTheme = localStorage.getItem('tydar_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', initialTheme);
+
+      document.getElementById('themeBtn').addEventListener('click', function () {
+        var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        localStorage.setItem('tydar_theme', next);
+      });
+
+      function escapeHtml(str) {
+        return String(str === null || str === undefined ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function safeUrl(url) {
+        if (!url) { return ''; }
+        try {
+          var parsed = new URL(url);
+          return (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? parsed.href : '';
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function getDomain(url) {
+        try {
+          return new URL(url).hostname.replace(/^www\./, '');
+        } catch (e) {
+          return 'overený portál';
+        }
+      }
+
+      function detectCountry(row) {
+        var raw = String(row.country || row.country_code || '').toUpperCase().trim();
+        if (raw === 'CZ' || raw.indexOf('ČESK') !== -1 || raw.indexOf('CZECH') !== -1) { return 'CZ'; }
+        if (raw === 'SK' || raw.indexOf('SLOVEN') !== -1 || raw.indexOf('SLOVAK') !== -1) { return 'SK'; }
+        var domain = getDomain(row.source_url || row.url || '');
+        if (domain.slice(-3) === '.cz') { return 'CZ'; }
+        if (domain.slice(-3) === '.sk') { return 'SK'; }
+        return 'WORLD';
+      }
+
+      function countryBadge(code) {
+        if (code === 'CZ') { return '🇨🇿 Česko'; }
+        if (code === 'SK') { return '🇸🇰 Slovensko'; }
+        return '🌍 Svet';
+      }
+
+      function categoryIcon(cat) {
+        var c = String(cat || '').toLowerCase();
+        if (c.indexOf('zvier') !== -1 || c.indexOf('zvíř') !== -1) { return '🐾'; }
+        if (c.indexOf('det') !== -1 || c.indexOf('dět') !== -1 || c.indexOf('zdrav') !== -1) { return '🩺'; }
+        if (c.indexOf('vzdel') !== -1 || c.indexOf('vzděl') !== -1 || c.indexOf('škol') !== -1) { return '📚'; }
+        if (c.indexOf('ukraj') !== -1 || c.indexOf('human') !== -1 || c.indexOf('pomoc') !== -1) { return '🤝'; }
+        if (c.indexOf('prír') !== -1 || c.indexOf('přír') !== -1 || c.indexOf('eko') !== -1) { return '🌿'; }
+        return '💚';
+      }
+
+      function normalizeCampaign(row, idx) {
+        var url = safeUrl(row.source_url || row.url || row.link || '');
+        var domain = getDomain(url);
+        var country = detectCountry(row);
+        var id = String(row.id !== undefined && row.id !== null ? row.id : (row.external_id || url || idx));
+        var target = Number(row.target_amount || row.goal_amount || row.goal || 0) || 0;
+        var raised = Number(row.current_amount || row.raised_amount || row.raised || 0) || 0;
+        var currency = row.currency || (country === 'CZ' ? 'Kč' : '€');
+        return {
+          id: id,
+          title: row.title || row.name || 'Charitatívna zbierka',
+          description: row.ai_summary || row.short_description || row.description || row.summary || ('Overená zbierka na portáli ' + domain + '.'),
+          url: url,
+          domain: domain,
+          image: safeUrl(row.image_url || row.image || row.photo_url || ''),
+          category: String(row.category || row.theme || row.topic || 'Pomoc').trim(),
+          country: country,
+          location: row.city || row.location_name || row.location || row.region || '',
+          organization: row.organization || row.org_name || row.source_name || domain,
+          target: target,
+          raised: raised,
+          currency: currency,
+          daysLeft: row.days_left !== undefined ? row.days_left : null
+        };
+      }
+
+      function updateStatus(text) {
+        var el = document.getElementById('statusText');
+        if (el) { el.textContent = text; }
+      }
+
+      function updateSavedBadge() {
+        var el = document.getElementById('savedTabLabel');
+        if (el) { el.textContent = 'Uložené (' + state.savedIds.size + ')'; }
+      }
+
+      function getFilteredCampaigns() {
+        var q = state.search.trim().toLowerCase();
+        return state.allCampaigns.filter(function (c) {
+          if (state.country !== 'ALL' && c.country !== state.country) { return false; }
+          if (state.category !== 'ALL' && c.category !== state.category) { return false; }
+          if (q) {
+            var hay = (c.title + ' ' + c.description + ' ' + c.organization + ' ' + c.category + ' ' + c.location + ' ' + c.domain).toLowerCase();
+            if (hay.indexOf(q) === -1) { return false; }
+          }
+          return true;
+        });
+      }
+
+      function renderCategories() {
+        var wrap = document.getElementById('categoryChips');
+        var seen = {};
+        var cats = ['ALL'];
+        state.allCampaigns.forEach(function (c) {
+          if (c.category && !seen[c.category]) {
+            seen[c.category] = true;
+            cats.push(c.category);
+          }
+        });
+        wrap.innerHTML = cats.map(function (cat) {
+          var label = cat === 'ALL' ? 'Všetky témy' : (categoryIcon(cat) + ' ' + cat);
+          var active = state.category === cat ? 'active' : '';
+          return '<button class="chip ' + active + '" data-cat="' + escapeHtml(cat) + '">' + escapeHtml(label) + '</button>';
+        }).join('');
+        wrap.querySelectorAll('.chip').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.category = btn.getAttribute('data-cat');
+            state.deckIndex = 0;
+            renderCategories();
+            render();
+          });
+        });
+      }
+
+      function toggleSave(id) {
+        if (state.savedIds.has(id)) { state.savedIds.delete(id); } else { state.savedIds.add(id); }
+        localStorage.setItem('tydar_saved', JSON.stringify(Array.from(state.savedIds)));
+        updateSavedBadge();
+        render();
+      }
+
+      function openDonateModal(campaign) {
+        state.activeModalCampaign = campaign;
+        document.getElementById('modalDesc').innerHTML = 'Otvárame overenú zbierku <strong>' + escapeHtml(campaign.title) + '</strong> priamo na portáli <strong>' + escapeHtml(campaign.domain) + '</strong>, kde môžeš bezpečne prispieť.';
+        var link = document.getElementById('modalOpenLink');
+        if (campaign.url) {
+          link.href = campaign.url;
+          link.style.display = 'inline-flex';
+        } else {
+          link.style.display = 'none';
+        }
+        var confirmBtn = document.getElementById('modalConfirmBtn');
+        confirmBtn.textContent = state.donatedIds.has(campaign.id) ? '✓ Započítané v tvojom dopade' : '✓ Už som prispel (započítať do dopadu)';
+        document.getElementById('donateModal').classList.add('open');
+      }
+
+      function closeDonateModal() {
+        document.getElementById('donateModal').classList.remove('open');
+        state.activeModalCampaign = null;
+      }
+
+      function renderMediaHtml(c) {
+        var locBadge = c.location ? ('📍 ' + escapeHtml(c.location)) : countryBadge(c.country);
+        var rightBadge = (c.daysLeft !== null && c.daysLeft !== '') ? ('Zostáva ' + escapeHtml(c.daysLeft) + ' dní') : escapeHtml(c.domain);
+        var imgHtml = c.image
+          ? ('<img src="' + escapeHtml(c.image) + '" alt="' + escapeHtml(c.title) + '" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\';" /><div class="media-fallback" style="display:none;">' + categoryIcon(c.category) + '</div>')
+          : ('<div class="media-fallback">' + categoryIcon(c.category) + '</div>');
+        return '<div class="card-media">' + imgHtml + '<div class="media-gradient"></div><div class="badges-top"><span class="badge">' + locBadge + '</span><span class="badge">' + rightBadge + '</span></div><div class="swipe-stamp stamp-help">POMÔCŤ ♥</div><div class="swipe-stamp stamp-skip">ĎALŠIA</div></div>';
+      }
+
+      function renderProgressHtml(c) {
+        if (!c.target || c.target <= 0) { return ''; }
+        var pct = Math.min(100, Math.round((c.raised / c.target) * 100));
+        return '<div class="progress-wrap"><div class="progress-bar"><div class="progress-fill" style="width:' + pct + '%"></div></div><div class="progress-meta"><span>Vyzbierané: ' + c.raised.toLocaleString('sk-SK') + ' ' + escapeHtml(c.currency) + '</span><span>Cieľ: ' + c.target.toLocaleString('sk-SK') + ' ' + escapeHtml(c.currency) + ' (' + pct + ' %)</span></div></div>';
+      }
+
+      function animateAndAdvance(dir) {
+        var card = document.getElementById('activeCard');
+        if (card) {
+          card.style.transform = 'translateX(' + (dir * 380) + 'px) rotate(' + (dir * 14) + 'deg)';
+          card.style.opacity = '0';
+        }
+        setTimeout(function () {
+          state.deckIndex += 1;
+          render();
+        }, 200);
+      }
+
+      function attachSwipeHandlers(card, campaign) {
+        var startX = 0;
+        var currentX = 0;
+        var dragging = false;
+        var helpStamp = card.querySelector('.stamp-help');
+        var skipStamp = card.querySelector('.stamp-skip');
+        card.addEventListener('pointerdown', function (e) {
+          dragging = true;
+          startX = e.clientX;
+          currentX = 0;
+          card.classList.add('dragging');
+          if (card.setPointerCapture) { card.setPointerCapture(e.pointerId); }
+        });
+        card.addEventListener('pointermove', function (e) {
+          if (!dragging) { return; }
+          currentX = e.clientX - startX;
+          card.style.transform = 'translateX(' + currentX + 'px) rotate(' + (currentX * 0.04) + 'deg)';
+          helpStamp.style.opacity = currentX > 20 ? Math.min(1, currentX / 100) : 0;
+          skipStamp.style.opacity = currentX < -20 ? Math.min(1, -currentX / 100) : 0;
+        });
+        var endDrag = function () {
+          if (!dragging) { return; }
+          dragging = false;
+          card.classList.remove('dragging');
+          helpStamp.style.opacity = 0;
+          skipStamp.style.opacity = 0;
+          if (currentX > 95) {
+            card.style.transform = '';
+            openDonateModal(campaign);
+          } else if (currentX < -95) {
+            animateAndAdvance(-1);
+          } else {
+            card.style.transform = '';
+          }
+        };
+        card.addEventListener('pointerup', endDrag);
+        card.addEventListener('pointercancel', endDrag);
+      }
+
+      function renderRadar(main) {
+        var items = getFilteredCampaigns();
+        if (items.length === 0) {
+          main.innerHTML = '<div class="state-box"><div style="font-size:2rem;">🔍</div><h3>Pre tento filter nemáme zbierku</h3><p>Skús prepnúť krajinu na Všetko alebo zvoliť Všetky témy.</p><button class="btn-primary" id="resetFiltersBtn">Zobraziť všetky zbierky</button></div>';
+          document.getElementById('resetFiltersBtn').addEventListener('click', function () {
+            state.country = 'ALL';
+            state.category = 'ALL';
+            document.getElementById('countryFilter').value = 'ALL';
+            renderCategories();
+            render();
+          });
+          return;
+        }
+        if (state.deckIndex >= items.length) {
+          main.innerHTML = '<div class="state-box"><div style="font-size:2rem;">✨</div><h3>Prešiel si všetky zbierky (' + items.length + ')</h3><p>Môžeš si ich prejsť odznova alebo zobraziť kompletný zoznam.</p><div style="display:flex;gap:10px;justify-content:center;"><button class="btn-primary" id="restartDeckBtn">Prejsť odznova</button><button class="btn-secondary" id="goListBtn">Všetky zbierky</button></div></div>';
+          document.getElementById('restartDeckBtn').addEventListener('click', function () {
+            state.deckIndex = 0;
+            render();
+          });
+          document.getElementById('goListBtn').addEventListener('click', function () { switchTab('list'); });
+          return;
+        }
+        var c = items[state.deckIndex];
+        var isSaved = state.savedIds.has(c.id);
+        main.innerHTML = '<div class="deck-shell"><div class="card-stage"><article class="swipe-card" id="activeCard">' + renderMediaHtml(c) + '<div class="card-body"><div class="card-org">' + escapeHtml(c.organization) + ' · ' + escapeHtml(c.category) + '</div><h2 class="card-title">' + escapeHtml(c.title) + '</h2><p class="card-desc">' + escapeHtml(c.description) + '</p>' + renderProgressHtml(c) + '</div></article></div><div class="deck-actions"><button class="action-btn skip" id="btnSkip" title="Preskočiť">✕</button><button class="action-btn save ' + (isSaved ? 'saved' : '') + '" id="btnSave" title="Uložiť">🔖</button><button class="action-btn help" id="btnHelp" title="Chcem pomôcť">♥</button></div><div class="deck-counter">Zbierka ' + (state.deckIndex + 1) + ' z ' + items.length + '</div></div>';
+        document.getElementById('btnSkip').addEventListener('click', function () { animateAndAdvance(-1); });
+        document.getElementById('btnSave').addEventListener('click', function () { toggleSave(c.id); });
+        document.getElementById('btnHelp').addEventListener('click', function () { openDonateModal(c); });
+        attachSwipeHandlers(document.getElementById('activeCard'), c);
+      }
+
+      function renderList(container, items) {
+        if (items.length === 0) {
+          container.innerHTML = '<div class="state-box"><div style="font-size:2rem;">🔍</div><h3>Nič sa nenašlo</h3><p>Skús upraviť vyhľadávanie alebo filter.</p></div>';
+          return;
+        }
+        container.innerHTML = '<div class="grid">' + items.map(function (c) {
+          var isSaved = state.savedIds.has(c.id);
+          return '<article class="grid-card">' + renderMediaHtml(c) + '<div class="card-body"><div class="card-org">' + escapeHtml(c.organization) + ' · ' + escapeHtml(c.category) + '</div><h3 class="card-title">' + escapeHtml(c.title) + '</h3><p class="card-desc">' + escapeHtml(c.description) + '</p>' + renderProgressHtml(c) + '<div class="grid-footer"><button class="btn-primary" data-help-id="' + escapeHtml(c.id) + '">Chcem pomôcť ♥</button><button class="btn-secondary" data-save-id="' + escapeHtml(c.id) + '">' + (isSaved ? '★' : '☆') + '</button></div></div></article>';
+        }).join('') + '</div>';
+        container.querySelectorAll('[data-help-id]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-help-id');
+            var found = state.allCampaigns.find(function (x) { return x.id === id; });
+            if (found) { openDonateModal(found); }
+          });
+        });
+        container.querySelectorAll('[data-save-id]').forEach(function (btn) {
+          btn.addEventListener('click', function () { toggleSave(btn.getAttribute('data-save-id')); });
+        });
+      }
+
+      function renderSaved(main) {
+        var savedItems = state.allCampaigns.filter(function (c) { return state.savedIds.has(c.id); });
+        var impactHtml = '<div class="impact-box"><div><div style="font-size:0.8rem;color:var(--muted);font-weight:600;">TVOJ OSOBNÝ DOPAD</div><div style="font-size:1.25rem;font-weight:800;margin-top:2px;">💚 ' + state.donatedIds.size + ' podporených zbierok</div></div><div style="font-size:0.82rem;color:var(--muted);">Uložených: <strong>' + savedItems.length + '</strong></div></div>';
+        if (savedItems.length === 0) {
+          main.innerHTML = impactHtml + '<div class="state-box"><div style="font-size:2rem;">🔖</div><h3>Zatiaľ nemáš uložené zbierky</h3><p>Klikni na záložku pri zbierke, ku ktorej sa chceš vrátiť.</p></div>';
+          return;
+        }
+        main.innerHTML = impactHtml + '<div id="savedListWrap"></div>';
+        renderList(document.getElementById('savedListWrap'), savedItems);
+      }
+
+      function switchTab(tab) {
+        state.tab = tab;
+        document.querySelectorAll('.nav-tab').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+        });
+        render();
+      }
+
+      function render() {
+        var main = document.getElementById('appMain');
+        document.getElementById('searchInput').style.display = state.tab === 'list' ? 'block' : 'none';
+        if (state.loading) {
+          main.innerHTML = '<div class="state-box"><div style="font-size:2rem;">⏳</div><h3>Načítavam reálne zbierky…</h3><p>Pripájam sa k Supabase.</p></div>';
+          return;
+        }
+        if (state.error) {
+          main.innerHTML = '<div class="state-box"><div style="font-size:2rem;">⚠️</div><h3>Nepodarilo sa načítať zbierky</h3><p>Skontroluj pripojenie alebo oprávnenia v Supabase.</p><div class="error-code">' + escapeHtml(state.error) + '</div><button class="btn-primary" id="retryBtn">Skúsiť znova</button></div>';
+          document.getElementById('retryBtn').addEventListener('click', loadCampaigns);
+          return;
+        }
+        if (state.allCampaigns.length === 0) {
+          main.innerHTML = '<div class="state-box"><div style="font-size:2rem;">🔒</div><h3>Databáza vrátila 0 zbierok</h3><p>V Supabase v tabuľke <strong>campaigns</strong> chýba povolenie verejného čítania (<strong>+ Add RLS policy → Enable read access for all users</strong>).</p><button class="btn-primary" id="retryEmptyBtn">Skontrolovať znova</button></div>';
+          document.getElementById('retryEmptyBtn').addEventListener('click', loadCampaigns);
+          return;
+        }
+        if (state.tab === 'radar') {
+          renderRadar(main);
+        } else if (state.tab === 'list') {
+          renderList(main, getFilteredCampaigns());
+        } else {
+          renderSaved(main);
+        }
+      }
+
+      function loadCampaigns() {
+        state.loading = true;
+        state.error = null;
+        updateStatus('Načítavam…');
+        render();
+        var headers = { 'apikey': SUPABASE_KEY, 'Accept': 'application/json' };
+        if (SUPABASE_KEY.indexOf('eyJ') === 0) {
+          headers['Authorization'] = 'Bearer ' + SUPABASE_KEY;
+        }
+        fetch(SUPABASE_URL + '/rest/v1/campaigns?select=*&limit=200', { headers: headers })
+          .then(function (res) {
+            if (!res.ok) {
+              return res.text().then(function (txt) {
+                throw new Error('HTTP ' + res.status + ': ' + txt);
+              });
+            }
+            return res.json();
+          })
+          .then(function (rows) {
+            state.allCampaigns = Array.isArray(rows) ? rows.map(normalizeCampaign) : [];
+            state.deckIndex = 0;
+            updateStatus(state.allCampaigns.length > 0 ? ('Živé dáta · ' + state.allCampaigns.length + ' zbierok') : '0 zbierok (skontroluj RLS)');
+            state.loading = false;
+            renderCategories();
+            updateSavedBadge();
+            render();
+          })
+          .catch(function (err) {
+            state.error = err && err.message ? err.message : String(err);
+            state.loading = false;
+            updateStatus('Chyba pripojenia');
+            render();
+          });
+      }
+
+      document.querySelectorAll('.nav-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-tab')); });
+      });
+      document.getElementById('countryFilter').addEventListener('change', function (e) {
+        state.country = e.target.value;
+        state.deckIndex = 0;
+        render();
+      });
+      document.getElementById('searchInput').addEventListener('input', function (e) {
+        state.search = e.target.value;
+        render();
+      });
+      document.getElementById('refreshBtn').addEventListener('click', loadCampaigns);
+      document.getElementById('closeModalBtn').addEventListener('click', closeDonateModal);
+      document.getElementById('donateModal').addEventListener('click', function (e) {
+        if (e.target.id === 'donateModal') { closeDonateModal(); }
+      });
+      document.getElementById('modalConfirmBtn').addEventListener('click', function () {
+        if (!state.activeModalCampaign) { return; }
+        state.donatedIds.add(state.activeModalCampaign.id);
+        localStorage.setItem('tydar_donated', JSON.stringify(Array.from(state.donatedIds)));
+        closeDonateModal();
+        if (state.tab === 'radar') { state.deckIndex += 1; }
+        render();
+      });
+
+      loadCampaigns();
+    })();
+  </script>
+</body>
+</html>
